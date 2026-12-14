@@ -1,0 +1,20 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: ml-workloads
+  namespace: argocd
+spec:
+  description: Scoped GitOps project for Kubeflow training and serving workloads
+  sourceRepos:
+    - https://github.com/praspectives/kubeflow-argocd-blueprint.git
+  destinations:
+    - namespace: kubeflow-workloads
+      server: https://kubernetes.default.svc
+  clusterResourceWhitelist: []
+  namespaceResourceWhitelist:
+    - group: trainer.kubeflow.org
+      kind: TrainJob
+    - group: serving.kserve.io
+      kind: InferenceService
+    - group: ""
+      kind: ConfigMap
