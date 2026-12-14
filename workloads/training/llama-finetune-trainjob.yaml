@@ -1,0 +1,24 @@
+apiVersion: trainer.kubeflow.org/v1alpha1
+kind: TrainJob
+metadata:
+  name: domain-adapter-finetune
+  namespace: kubeflow-workloads
+  labels:
+    app.kubernetes.io/part-of: kubeflow-argocd-blueprint
+spec:
+  runtimeRef:
+    name: torch-distributed
+  trainer:
+    numNodes: 1
+    resourcesPerNode:
+      requests:
+        cpu: "4"
+        memory: 16Gi
+      limits:
+        cpu: "8"
+        memory: 32Gi
+    env:
+      - name: MODEL_URI
+        value: s3://ml-artifacts/base-models/llama-3-8b@sha256:9f86d081884c
+      - name: DATASET_URI
+        value: s3://ml-datasets/support-triage/v2
