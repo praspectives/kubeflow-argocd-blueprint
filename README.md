@@ -23,6 +23,27 @@ This blueprint separates ownership cleanly using ArgoCD `AppProject` boundaries:
 ## Quickstart (Local Kind / Minikube Cluster)
 
 1. Install ArgoCD into your cluster:
-   ```bash
-   kubectl create namespace argocd
-   kubectl apply -n argocd -f [https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml](https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml)
+
+```bash
+kubectl create namespace argocd
+kubectl apply -n argocd -f [https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml](https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml)
+```
+
+2. Apply the ArgoCD projects and applications:
+
+```bash
+kubectl apply -f argocd/projects/
+kubectl apply -f argocd/apps/
+```
+
+3. Inspect sync and health status:
+
+```bash
+kubectl get applications -n argocd
+```
+
+## Design Rules
+
+- **No model weights in Git:** Checkpoints and datasets live in object storage (`S3` / `GCS` / `MinIO`). Git tracks only declarative Kubernetes manifests, image digests, and storage URIs.
+- **Explicit resource bounds:** Every training namespace enforces CPU, memory, and GPU `ResourceQuota` limits to prevent runaway compute costs.
+- **Pull-request promotion:** Updating a model version or rollout traffic split happens through a reviewed Git commit rather than manual cluster edits.
